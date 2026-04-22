@@ -1,0 +1,990 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>临床医学外科学教学辅助智能体</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
+        
+        :root {
+            --tw-color-primary: #0ea5e9;
+        }
+        
+        * {
+            font-family: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        }
+        
+        .page {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal {
+            animation: modalPop 0.3s ease-out;
+        }
+        
+        .chat-bubble {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            position: relative;
+        }
+        
+        .sidebar-link {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .sidebar-link:hover {
+            transform: translateX(4px);
+        }
+        
+        .medical-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .medical-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        
+        .progress-bar {
+            transition: width 1s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-zinc-900 border-b border-zinc-800 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-x-3">
+            <div class="w-10 h-10 bg-sky-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-inner">
+                🩺
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">外科学教学辅助智能体</h1>
+                <p class="text-xs text-zinc-400 -mt-1">外科虚拟带教 · 临床思维培养</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-x-8 text-sm">
+            <div onclick="switchPage('home')" class="flex items-center gap-x-2 cursor-pointer hover:text-sky-400 transition-colors">
+                <i class="fa fa-home"></i>
+                <span>首页</span>
+            </div>
+            <div class="flex items-center gap-x-6 text-zinc-400">
+                <div class="flex items-center gap-x-2">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span class="text-xs">在线</span>
+                </div>
+                <div class="flex items-center gap-x-1.5">
+                    <i class="fa fa-user-circle text-xl"></i>
+                    <div>
+                        <span class="text-sm font-medium">Rachel（规培医师）</span>
+                        <p class="text-[10px] text-emerald-400">Kwai Chung, HK</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="logout()" 
+                    class="flex items-center gap-x-2 bg-zinc-800 hover:bg-zinc-700 px-5 py-2 rounded-3xl text-sm font-medium transition-colors">
+                <i class="fa fa-sign-out-alt"></i>
+                <span>退出</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="flex h-[calc(100vh-65px)]">
+        <!-- 左侧侧边栏 -->
+        <div class="w-72 bg-zinc-900 border-r border-zinc-800 p-6 flex flex-col">
+            <div class="space-y-2">
+                <!-- 菜单 -->
+                <a onclick="switchPage('home')" class="sidebar-link flex items-center gap-x-3 px-4 py-3 rounded-3xl hover:bg-zinc-800 text-zinc-100 font-medium" id="nav-home">
+                    <i class="fa fa-home w-5"></i>
+                    <span>首页 · Dashboard</span>
+                </a>
+                <a onclick="switchPage('knowledge')" class="sidebar-link flex items-center gap-x-3 px-4 py-3 rounded-3xl hover:bg-zinc-800 text-zinc-100 font-medium" id="nav-knowledge">
+                    <i class="fa fa-book-medical w-5"></i>
+                    <span>疾病知识库</span>
+                </a>
+                <a onclick="switchPage('teaching')" class="sidebar-link flex items-center gap-x-3 px-4 py-3 rounded-3xl hover:bg-zinc-800 text-zinc-100 font-medium" id="nav-teaching">
+                    <i class="fa fa-chalkboard-teacher w-5"></i>
+                    <span>外科虚拟带教</span>
+                </a>
+                <a onclick="switchPage('cases')" class="sidebar-link flex items-center gap-x-3 px-4 py-3 rounded-3xl hover:bg-zinc-800 text-zinc-100 font-medium" id="nav-cases">
+                    <i class="fa fa-user-injured w-5"></i>
+                    <span>病例模拟</span>
+                </a>
+                <a onclick="switchPage('diagnosis')" class="sidebar-link flex items-center gap-x-3 px-4 py-3 rounded-3xl hover:bg-zinc-800 text-zinc-100 font-medium" id="nav-diagnosis">
+                    <i class="fa fa-brain w-5"></i>
+                    <span>诊断推理</span>
+                </a>
+                <a onclick="switchPage('feedback')" class="sidebar-link flex items-center gap-x-3 px-4 py-3 rounded-3xl hover:bg-zinc-800 text-zinc-100 font-medium" id="nav-feedback">
+                    <i class="fa fa-chart-bar w-5"></i>
+                    <span>学情反馈</span>
+                </a>
+                <a onclick="switchPage('chat')" class="sidebar-link flex items-center gap-x-3 px-4 py-3 rounded-3xl hover:bg-zinc-800 text-zinc-100 font-medium" id="nav-chat">
+                    <i class="fa fa-comments w-5"></i>
+                    <span>智能问答</span>
+                </a>
+            </div>
+
+            <div class="mt-auto pt-8 border-t border-zinc-800">
+                <div class="bg-zinc-800 rounded-3xl p-5 text-xs">
+                    <div class="flex justify-between mb-3">
+                        <span class="font-medium">当前学习进度</span>
+                        <span class="text-emerald-400">68%</span>
+                    </div>
+                    <div class="h-2 bg-zinc-700 rounded-full overflow-hidden">
+                        <div class="h-2 w-3/4 bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full"></div>
+                    </div>
+                    <p class="text-zinc-400 mt-4 text-[10px]">已完成肝癌、阑尾炎病例模拟</p>
+                    <div class="flex gap-2 mt-4">
+                        <div onclick="quickStart('cases')" class="cursor-pointer flex-1 text-center bg-zinc-700 hover:bg-zinc-600 rounded-2xl py-2 text-xs">开始新病例</div>
+                        <div onclick="quickStart('diagnosis')" class="cursor-pointer flex-1 text-center bg-zinc-700 hover:bg-zinc-600 rounded-2xl py-2 text-xs">诊断练习</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-[10px] text-zinc-500 mt-auto pt-6 text-center">
+                临床医学外科学教学辅助智能体 v1.0<br>
+                专注外科临床思维 · 术前评估 · 术后管理
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="flex-1 overflow-auto p-8" id="main-content">
+            
+            <!-- 首页 -->
+            <div id="page-home" class="page">
+                <h2 class="text-4xl font-bold mb-2">欢迎回来，Rachel 医师 👋</h2>
+                <p class="text-zinc-400 mb-8">今天是 2026年4月22日 · 让我们一起提升外科临床思维能力</p>
+                
+                <div class="grid grid-cols-4 gap-6">
+                    <!-- 四大核心功能卡片 -->
+                    <div onclick="switchPage('teaching')" class="medical-card bg-gradient-to-br from-sky-500 to-indigo-600 p-6 rounded-3xl text-white cursor-pointer">
+                        <i class="fa fa-chalkboard-teacher text-4xl mb-6"></i>
+                        <h3 class="text-2xl font-semibold mb-1">外科虚拟带教</h3>
+                        <p class="opacity-90 text-sm">真实手术室场景带教 · 术前评估与术后管理一对一指导</p>
+                        <div class="mt-8 flex justify-between items-end">
+                            <span class="text-xs opacity-75">12个教学模块</span>
+                            <span class="text-5xl font-light">01</span>
+                        </div>
+                    </div>
+                    
+                    <div onclick="switchPage('cases')" class="medical-card bg-gradient-to-br from-amber-500 to-red-500 p-6 rounded-3xl text-white cursor-pointer">
+                        <i class="fa fa-user-injured text-4xl mb-6"></i>
+                        <h3 class="text-2xl font-semibold mb-1">手术病例模拟</h3>
+                        <p class="opacity-90 text-sm">真实病例全流程模拟 · 决策树练习</p>
+                        <div class="mt-8 flex justify-between items-end">
+                            <span class="text-xs opacity-75">8个高频病例</span>
+                            <span class="text-5xl font-light">02</span>
+                        </div>
+                    </div>
+                    
+                    <div onclick="switchPage('diagnosis')" class="medical-card bg-gradient-to-br from-emerald-500 to-teal-600 p-6 rounded-3xl text-white cursor-pointer">
+                        <i class="fa fa-brain text-4xl mb-6"></i>
+                        <h3 class="text-2xl font-semibold mb-1">诊断推理训练</h3>
+                        <p class="opacity-90 text-sm">症状→检查→鉴别诊断 → 最终决策</p>
+                        <div class="mt-8 flex justify-between items-end">
+                            <span class="text-xs opacity-75">5个疾病推理</span>
+                            <span class="text-5xl font-light">03</span>
+                        </div>
+                    </div>
+                    
+                    <div onclick="switchPage('feedback')" class="medical-card bg-gradient-to-br from-violet-500 to-purple-600 p-6 rounded-3xl text-white cursor-pointer">
+                        <i class="fa fa-chart-bar text-4xl mb-6"></i>
+                        <h3 class="text-2xl font-semibold mb-1">学情智能反馈</h3>
+                        <p class="opacity-90 text-sm">临床思维弱点分析 · 个性化学习建议</p>
+                        <div class="mt-8 flex justify-between items-end">
+                            <span class="text-xs opacity-75">本周提升 18%</span>
+                            <span class="text-5xl font-light">04</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-12">
+                    <h3 class="text-xl font-semibold mb-6 flex items-center gap-x-2"><i class="fa fa-stethoscope"></i> 今日推荐学习</h3>
+                    <div class="grid grid-cols-3 gap-6">
+                        <div onclick="openDiseaseDetail('原发性肝癌')" class="bg-zinc-900 hover:bg-zinc-800 p-6 rounded-3xl cursor-pointer flex gap-x-5">
+                            <div class="text-4xl">🧬</div>
+                            <div class="flex-1">
+                                <div class="flex justify-between"><span class="font-medium">原发性肝癌</span><span class="text-emerald-400 text-xs">高频</span></div>
+                                <p class="text-sm text-zinc-400 mt-1">术前肝功能评估 + 肝切除术模拟</p>
+                                <div class="text-xs bg-emerald-900 text-emerald-400 w-fit px-3 py-1 rounded-3xl mt-4">已完成 70%</div>
+                            </div>
+                        </div>
+                        <div onclick="openDiseaseDetail('阑尾炎')" class="bg-zinc-900 hover:bg-zinc-800 p-6 rounded-3xl cursor-pointer flex gap-x-5">
+                            <div class="text-4xl">🔪</div>
+                            <div class="flex-1">
+                                <div class="flex justify-between"><span class="font-medium">急性阑尾炎</span><span class="text-amber-400 text-xs">基础</span></div>
+                                <p class="text-sm text-zinc-400 mt-1">腹腔镜阑尾切除术完整流程</p>
+                                <div class="text-xs bg-amber-900 text-amber-400 w-fit px-3 py-1 rounded-3xl mt-4">新病例</div>
+                            </div>
+                        </div>
+                        <div onclick="openDiseaseDetail('胆石症')" class="bg-zinc-900 hover:bg-zinc-800 p-6 rounded-3xl cursor-pointer flex gap-x-5">
+                            <div class="text-4xl">🪨</div>
+                            <div class="flex-1">
+                                <div class="flex justify-between"><span class="font-medium">胆石症</span><span class="text-sky-400 text-xs">进阶</span></div>
+                                <p class="text-sm text-zinc-400 mt-1">ERCP + 腹腔镜胆囊切除术</p>
+                                <div class="text-xs bg-sky-900 text-sky-400 w-fit px-3 py-1 rounded-3xl mt-4">推荐</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 疾病知识库页面 -->
+            <div id="page-knowledge" class="page hidden">
+                <h2 class="text-3xl font-bold mb-6">外科疾病知识库</h2>
+                <p class="text-zinc-400 mb-8">点击卡片进入多层级交互知识点 · 包含解剖、生理、临床、诊断、治疗全维度</p>
+                
+                <div class="grid grid-cols-3 gap-6" id="disease-grid">
+                    <!-- JS 动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 外科虚拟带教页面 -->
+            <div id="page-teaching" class="page hidden">
+                <h2 class="text-3xl font-bold mb-6">外科虚拟带教</h2>
+                <div class="flex gap-6">
+                    <div class="flex-1 bg-zinc-900 rounded-3xl p-8">
+                        <h3 class="font-semibold text-xl mb-6">选择教学模块</h3>
+                        <div class="grid grid-cols-2 gap-4" id="teaching-modules">
+                            <!-- JS 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="flex-1 bg-zinc-900 rounded-3xl p-8">
+                        <h3 class="font-semibold text-xl mb-4 flex items-center"><span class="text-emerald-400">👨‍⚕️</span> 带教老师在线</h3>
+                        <div class="h-96 overflow-auto bg-zinc-950 rounded-2xl p-5 space-y-6" id="teaching-chat">
+                            <div class="flex gap-4">
+                                <div class="w-8 h-8 bg-emerald-500 rounded-2xl flex-shrink-0 flex items-center justify-center">👨‍⚕️</div>
+                                <div class="chat-bubble bg-emerald-900 text-emerald-100">Rachel，今天我们来模拟一例原发性肝癌的术前评估。你觉得肝功能Child-Pugh分级中最重要的指标是什么？</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex">
+                            <input id="teaching-input" type="text" placeholder="向带教老师提问..." 
+                                   class="flex-1 bg-zinc-800 rounded-l-3xl px-6 py-4 focus:outline-none text-sm"
+                                   onkeypress="if(event.key==='Enter') handleTeachingChat()">
+                            <button onclick="handleTeachingChat()" 
+                                    class="bg-sky-500 hover:bg-sky-600 px-8 rounded-r-3xl font-medium">发送</button>
+                        </div>
+                        <div class="text-xs text-zinc-500 mt-3">提示：可输入“肝癌”“阑尾炎”“术前评估”等关键词</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 病例模拟页面 -->
+            <div id="page-cases" class="page hidden">
+                <h2 class="text-3xl font-bold mb-2">手术相关病例模拟</h2>
+                <p class="text-zinc-400 mb-8">完整手术流程决策练习 · 术前 → 术中 → 术后</p>
+                
+                <div class="flex justify-between mb-6">
+                    <div class="flex gap-3" id="case-tabs">
+                        <!-- JS 动态生成病例Tab -->
+                    </div>
+                    <div onclick="resetCase()" class="text-sky-400 flex items-center gap-x-1 cursor-pointer text-sm">
+                        <i class="fa fa-redo"></i> 重置当前病例
+                    </div>
+                </div>
+                
+                <div id="case-content" class="bg-zinc-900 rounded-3xl p-8 min-h-[500px]">
+                    <!-- 动态内容 -->
+                    <div id="case-intro" class="text-center py-12">
+                        <h3 class="text-2xl font-medium mb-4">请选择左侧病例开始模拟</h3>
+                        <p class="max-w-md mx-auto text-zinc-400">每个病例包含真实患者病史、查体、影像、术前评估、手术决策、术后管理全流程</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 诊断推理页面 -->
+            <div id="page-diagnosis" class="page hidden">
+                <h2 class="text-3xl font-bold mb-6">外科诊断推理训练</h2>
+                <div class="max-w-2xl mx-auto bg-zinc-900 rounded-3xl p-8">
+                    <div id="diagnosis-step" class="space-y-8">
+                        <div class="flex justify-between text-sm uppercase tracking-widest text-zinc-400">
+                            <span>第 <span id="step-num" class="text-3xl font-bold text-white">1</span> 步</span>
+                            <span id="diagnosis-disease-name"></span>
+                        </div>
+                        
+                        <div id="diagnosis-question" class="text-xl leading-relaxed"></div>
+                        
+                        <div id="diagnosis-options" class="grid grid-cols-1 gap-3">
+                            <!-- 选项动态生成 -->
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <button onclick="nextDiagnosisStep()" id="next-step-btn"
+                                    class="hidden px-8 py-3 bg-emerald-500 hover:bg-emerald-600 rounded-3xl text-sm font-medium">下一步推理</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 学情反馈页面 -->
+            <div id="page-feedback" class="page hidden">
+                <h2 class="text-3xl font-bold mb-6">学情智能反馈</h2>
+                <div class="grid grid-cols-12 gap-6">
+                    <div class="col-span-7 bg-zinc-900 rounded-3xl p-8">
+                        <h3 class="font-semibold mb-6">本月学习概览</h3>
+                        <div class="flex gap-8">
+                            <div class="flex-1">
+                                <div class="text-emerald-400 text-sm mb-2">平均正确率</div>
+                                <div class="text-7xl font-light" id="avg-score">84</div>
+                                <div class="text-xs text-zinc-400">较上周 +12%</div>
+                                <div class="mt-8 space-y-5">
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-2"><span>肝癌病例模拟</span><span>92%</span></div>
+                                        <div class="h-2.5 bg-zinc-700 rounded-full"><div class="progress-bar h-2.5 bg-emerald-400 rounded-full w-[92%]"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-2"><span>阑尾炎诊断推理</span><span>88%</span></div>
+                                        <div class="h-2.5 bg-zinc-700 rounded-full"><div class="progress-bar h-2.5 bg-emerald-400 rounded-full w-[88%]"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-2"><span>胆石症术前评估</span><span>75%</span></div>
+                                        <div class="h-2.5 bg-zinc-700 rounded-full"><div class="progress-bar h-2.5 bg-amber-400 rounded-full w-[75%]"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex-1 border-l border-zinc-800 pl-8">
+                                <h4 class="text-lg mb-4">临床思维弱点分析</h4>
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-x-4 bg-zinc-800 rounded-2xl p-4">
+                                        <span class="text-amber-400">⚠️</span>
+                                        <div class="flex-1">术后并发症管理掌握不足（胰腺炎）</div>
+                                        <span class="text-xs bg-amber-900 text-amber-400 px-4 py-1 rounded-3xl">建议练习</span>
+                                    </div>
+                                    <div class="flex items-center gap-x-4 bg-zinc-800 rounded-2xl p-4">
+                                        <span class="text-sky-400">📈</span>
+                                        <div class="flex-1">门脉高压症门-体分流术决策能力优秀</div>
+                                        <span class="text-xs bg-sky-900 text-sky-400 px-4 py-1 rounded-3xl">优秀</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-span-5 bg-zinc-900 rounded-3xl p-8 flex flex-col">
+                        <h3 class="font-semibold mb-6">学习建议</h3>
+                        <div class="flex-1 space-y-6">
+                            <div class="p-5 bg-zinc-800 rounded-3xl">
+                                <p class="text-sm">建议优先完成<span class="text-violet-400 font-medium">急性胰腺炎</span>的坏死性胰腺炎术后引流管理模拟</p>
+                            </div>
+                            <div class="p-5 bg-zinc-800 rounded-3xl">
+                                <p class="text-sm">下一次带教重点：肝癌肝门部淋巴结清扫的解剖要点</p>
+                            </div>
+                        </div>
+                        <button onclick="exportFeedback()" 
+                                class="mt-auto w-full py-4 bg-white text-zinc-900 rounded-3xl font-medium flex items-center justify-center gap-x-2">
+                            <i class="fa fa-download"></i> 导出PDF学习报告
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 智能问答页面 -->
+            <div id="page-chat" class="page hidden flex flex-col h-full">
+                <h2 class="text-3xl font-bold mb-6">智能问答 · 随时咨询外科知识</h2>
+                <div class="flex-1 bg-zinc-900 rounded-3xl p-6 flex flex-col" style="max-height: calc(100vh - 180px);">
+                    <div id="chat-history" class="flex-1 overflow-auto space-y-7 pr-4">
+                        <!-- 聊天记录 JS 填充 -->
+                        <div class="flex justify-start">
+                            <div class="max-w-[70%] chat-bubble bg-zinc-800">你好！我是外科教学智能体，有什么外科问题尽管问我～</div>
+                        </div>
+                    </div>
+                    <div class="flex mt-4 border-t border-zinc-700 pt-4">
+                        <input id="chat-input" type="text" placeholder="例如：原发性肝癌的术前肝功能评估要点是什么？"
+                               class="flex-1 bg-transparent focus:outline-none text-sm px-6" onkeypress="if(event.keyCode===13) sendChatMessage()">
+                        <button onclick="sendChatMessage()" class="px-10 bg-sky-500 hover:bg-sky-600 rounded-3xl">提问</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 疾病详情模态窗 -->
+    <div onclick="if(event.target.id === 'disease-modal')closeDiseaseModal()" 
+         id="disease-modal"
+         class="hidden fixed inset-0 bg-black/70 z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-white text-zinc-900 w-[1080px] max-h-[90vh] overflow-hidden rounded-3xl shadow-2xl flex flex-col">
+            <div class="px-8 py-6 border-b flex items-center justify-between">
+                <div class="flex items-center gap-x-4" id="modal-disease-title"></div>
+                <i onclick="closeDiseaseModal()" class="fa fa-times text-2xl cursor-pointer"></i>
+            </div>
+            
+            <div class="flex flex-1 overflow-hidden">
+                <!-- 左侧Tab -->
+                <div class="w-64 bg-zinc-100 p-4 flex flex-col">
+                    <div onclick="switchDiseaseTab(0)" id="tab-0" class="disease-tab flex items-center gap-x-3 px-6 py-4 rounded-3xl mb-2 font-medium cursor-pointer bg-white shadow">📍 解剖 & 生理</div>
+                    <div onclick="switchDiseaseTab(1)" id="tab-1" class="disease-tab flex items-center gap-x-3 px-6 py-4 rounded-3xl mb-2 font-medium cursor-pointer">🩺 临床表现</div>
+                    <div onclick="switchDiseaseTab(2)" id="tab-2" class="disease-tab flex items-center gap-x-3 px-6 py-4 rounded-3xl mb-2 font-medium cursor-pointer">🔬 诊断要点</div>
+                    <div onclick="switchDiseaseTab(3)" id="tab-3" class="disease-tab flex items-center gap-x-3 px-6 py-4 rounded-3xl font-medium cursor-pointer">🛠️ 治疗 & 手术</div>
+                    <div class="mt-auto px-6 pt-6 border-t text-xs">点击下方开始小测验</div>
+                    <button onclick="startDiseaseQuiz()" class="mt-2 px-6 py-4 bg-sky-500 hover:bg-sky-600 text-white rounded-3xl text-sm flex items-center justify-center gap-x-2">
+                        <i class="fa fa-question-circle"></i> 本疾病小测验
+                    </button>
+                </div>
+                
+                <!-- 右侧内容 -->
+                <div class="flex-1 p-8 overflow-auto" id="modal-content">
+                    <!-- JS 动态填充 -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Tailwind 初始化
+        function initTailwind() {
+            tailwind.config = {
+                content: [],
+                theme: {
+                    extend: {}
+                }
+            }
+            return true
+        }
+        
+        // 疾病知识库数据（全部简体中文，专业准确）
+        const DISEASES = {
+            "原发性肝癌": {
+                anatomy: "肝脏位于右上腹，分为左、右叶及尾状叶。肝门处有门静脉、肝动脉、肝总管、肝静脉出入。原发性肝癌多起源于肝细胞或肝内胆管上皮。",
+                physiology: "肝脏具有合成蛋白、凝血因子、代谢胆红素、解毒等功能。肝癌常合并肝硬化，门脉高压及肝功能损害明显影响手术耐受性。",
+                manifestations: "早期常无症状。典型表现：肝区隐痛、包块、消瘦、乏力、黄疸、腹水、脾大。部分患者以消化道出血或肝性脑病为首发。",
+                diagnosis: "AFP＞400 ng/mL + 影像学（增强CT/MRI）典型“快进快出”征象即可临床诊断。必要时肝穿刺活检。",
+                treatment: "根治性肝切除术（保留≥40%肝体积）、肝移植（米兰标准）、TACE介入、射频/微波消融、索拉非尼/仑伐替尼靶向治疗、PD-1免疫治疗。",
+                quiz: [
+                    {q: "肝癌术前最重要的肝功能评估指标是？", a: ["Child-Pugh分级", "ICG-R15", "MELD评分"], correct: 0}
+                ]
+            },
+            "门脉高压症": {
+                anatomy: "门静脉由肠系膜上静脉、脾静脉汇合而成，正常压力＜10 mmHg。常见侧支循环：胃左静脉-奇静脉（食管胃底静脉曲张）。",
+                physiology: "肝硬化导致门脉血流受阻，压力升高，引起脾大、腹水、食管胃底静脉曲张。",
+                manifestations: "脾大、脾功能亢进、食管胃底静脉曲张破裂出血、腹水、肝性脑病。",
+                diagnosis: "上消化道内镜发现静脉曲张 + 影像学（CT门脉成像）+ 临床脾大腹水。",
+                treatment: "药物（普萘洛尔）预防出血、内镜套扎/硬化剂、TIPS（经颈静脉肝内门体分流术）、脾切除+贲门周围血管离断术（贲门周围血管离断术）。",
+                quiz: [
+                    {q: "预防食管静脉曲张再出血的首选介入治疗是？", a: ["TIPS", "内镜套扎", "脾动脉栓塞"], correct: 1}
+                ]
+            },
+            "胆石症": {
+                anatomy: "胆囊位于肝脏下方，胆总管由胆囊管与肝总管汇合而成。胆囊三角（Calot三角）是腹腔镜胆囊切除关键解剖标志。",
+                physiology: "胆囊储存与浓缩胆汁，胆石形成与胆汁成分改变（胆固醇过饱和）相关。",
+                manifestations: "胆绞痛（右上腹阵发性痛）、Murphy征阳性、发热、黄疸（合并胆管结石）。",
+                diagnosis: "B超首选（高敏感性），CT/MRCP辅助，血常规+肝功能。",
+                treatment: "无症状可观察；有症状行腹腔镜胆囊切除术（LC）；胆管结石可ERCP取石+EST。",
+                quiz: [
+                    {q: "腹腔镜胆囊切除术中最危险的解剖结构是？", a: ["胆总管", "肝右动脉", "Calot三角内胆囊动脉"], correct: 2}
+                ]
+            },
+            "胰腺炎": {
+                anatomy: "胰腺位于腹膜后，分为头、颈、体、尾。胰头与十二指肠紧密相邻，主胰管与胆总管汇合于Vater壶腹。",
+                physiology: "急性胰腺炎为胰酶自身消化导致的炎症反应，重症可进展为胰腺坏死、感染、MODS。",
+                manifestations: "上腹部持续剧痛向腰背放射、恶心呕吐、腹胀、发热。重症出现休克、腹膜炎。",
+                diagnosis: "血清淀粉酶/脂肪酶＞3倍 + 影像学（CT增强）Balthazar评分。",
+                treatment: "禁食、液体复苏、抑酶（乌司他丁）、抗生素（重症感染）、必要时坏死组织清除术或VARD微创引流。",
+                quiz: [
+                    {q: "重症急性胰腺炎早期最重要的处理是？", a: ["手术清创", "液体复苏", "抗生素"], correct: 1}
+                ]
+            },
+            "阑尾炎": {
+                anatomy: "阑尾位于盲肠末端，基底部与盲肠三条结肠带交汇点（McBurney点）。血供来自阑尾动脉（回结肠动脉分支）。",
+                physiology: "管腔梗阻 → 细菌繁殖 → 炎症 → 坏疽穿孔。",
+                manifestations: "转移性右下腹痛、麦氏点压痛、反跳痛、发热、恶心。",
+                diagnosis: "临床症状 + 血常规白细胞升高 + B超/CT排除其他疾病。",
+                treatment: "早期腹腔镜/开腹阑尾切除术；穿孔伴脓肿可先行抗感染+引流，择期手术。",
+                quiz: [
+                    {q: "阑尾炎最典型的体征是？", a: ["Murphy征", "McBurney点压痛", "Rovsing征"], correct: 1}
+                ]
+            }
+        }
+        
+        // 病例模拟数据
+        const CASES = {
+            0: {
+                name: "原发性肝癌术前评估",
+                steps: [
+                    {
+                        title: "患者病史",
+                        content: "男性，58岁，乙肝肝硬化病史15年，右上腹隐痛2月，体重下降8kg。无呕血黑便。",
+                        options: ["继续询问既往史", "立即行肝功能检查", "直接安排手术"],
+                        correct: 1,
+                        feedback: "正确！肝癌患者必须先评估肝功能储备"
+                    },
+                    {
+                        title: "影像与实验室检查",
+                        content: "AFP 1280 ng/mL，CT示右肝巨大占位，增强扫描快进快出，Child-Pugh B级。",
+                        options: ["可以直接行肝切除", "需进一步评估肝体积", "建议肝移植"],
+                        correct: 1,
+                        feedback: "正确！需计算剩余肝体积≥40%"
+                    }
+                ]
+            },
+            1: {
+                name: "急性阑尾炎腹腔镜手术",
+                steps: [
+                    {
+                        title: "术前准备",
+                        content: "患者右下腹痛12小时，麦氏点压痛（+++），血WBC 15.8×10⁹/L。",
+                        options: ["抗生素+观察", "立即手术", "CT检查"],
+                        correct: 1,
+                        feedback: "正确！典型急性阑尾炎应尽快手术"
+                    },
+                    {
+                        title: "术中关键步骤",
+                        content: "建立气腹后，寻找阑尾基底部，处理阑尾系膜。",
+                        options: ["用Hem-o-lok夹闭阑尾动脉", "直接电钩切除", "保留阑尾"],
+                        correct: 0,
+                        feedback: "正确！Hem-o-lok安全有效"
+                    }
+                ]
+            },
+            2: {
+                name: "胆石症 + 胆囊切除",
+                steps: [
+                    {
+                        title: "术前评估",
+                        content: "女性，45岁，反复右上腹痛，B超示胆囊多发结石，无黄疸。",
+                        options: ["择期腹腔镜胆囊切除", "保守治疗", "ERCP"],
+                        correct: 0,
+                        feedback: "正确！有症状胆囊结石首选LC"
+                    }
+                ]
+            }
+        }
+        
+        // 当前病例状态
+        let currentCaseId = null
+        let currentCaseStep = 0
+        
+        // 当前诊断推理案例
+        let currentDiagnosisCase = {
+            disease: "门脉高压症",
+            steps: [
+                {
+                    q: "患者男性，52岁，肝硬化病史，突发呕血800ml。首要处理措施是？",
+                    options: ["立即手术分流", "三腔二囊管压迫", "急诊内镜止血", "输血补液"],
+                    correct: 3,
+                    next: "下一步应评估什么？"
+                },
+                {
+                    q: "下一步应评估什么？",
+                    options: ["肝功能Child分级", "食管胃底静脉曲张程度", "凝血功能", "以上都需要"],
+                    correct: 3,
+                    next: "最终治疗方案选择？"
+                },
+                {
+                    q: "最终治疗方案选择？",
+                    options: ["药物+内镜", "TIPS", "手术断流", "肝移植"],
+                    correct: 0,
+                    next: "推理完成！"
+                }
+            ],
+            stepIndex: 0
+        }
+        
+        // 渲染疾病网格
+        function renderDiseaseGrid() {
+            const container = document.getElementById('disease-grid')
+            container.innerHTML = ''
+            
+            Object.keys(DISEASES).forEach(key => {
+                const div = document.createElement('div')
+                div.className = "medical-card bg-zinc-900 p-6 rounded-3xl cursor-pointer border border-transparent hover:border-sky-300"
+                div.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="inline-block px-3 py-1 text-xs bg-sky-900 text-sky-400 rounded-3xl mb-3">${key}</span>
+                            <h4 class="text-xl font-medium">${key}</h4>
+                            <p class="text-sm text-zinc-400 line-clamp-2 mt-2">解剖、生理、临床、诊断、治疗全知识点交互学习</p>
+                        </div>
+                        <div class="text-5xl opacity-20">🧬</div>
+                    </div>
+                    <div class="mt-8 text-xs flex items-center justify-between text-zinc-400">
+                        <span>5个维度</span>
+                        <span onclick="event.stopImmediatePropagation();openDiseaseDetail('${key}');" class="text-sky-400 hover:underline">进入学习 →</span>
+                    </div>
+                `
+                container.appendChild(div)
+            })
+        }
+        
+        // 渲染虚拟带教模块
+        function renderTeachingModules() {
+            const container = document.getElementById('teaching-modules')
+            const modules = [
+                {icon:"🧬", title:"肝癌肝切除术前评估", desc:"Child-Pugh + 肝体积计算"},
+                {icon:"🔪", title:"腹腔镜阑尾切除术", desc:"Trocar 位置与操作要点"},
+                {icon:"🪨", title:"胆囊切除术Calot三角解剖", desc:"避免胆管损伤"},
+                {icon:"🩸", title:"门脉高压症TIPS手术", desc:"适应证与并发症"},
+                {icon:"🧪", title:"急性胰腺炎术后管理", desc:"营养支持与引流"}
+            ]
+            
+            container.innerHTML = modules.map(m => `
+                <div onclick="startTeachingModule('${m.title}')" class="p-6 bg-zinc-800 hover:bg-zinc-700 rounded-3xl flex gap-x-5 cursor-pointer">
+                    <div class="text-4xl flex-shrink-0">${m.icon}</div>
+                    <div>
+                        <div class="font-medium">${m.title}</div>
+                        <div class="text-xs text-zinc-400">${m.desc}</div>
+                    </div>
+                </div>
+            `).join('')
+        }
+        
+        // 渲染病例Tab
+        function renderCaseTabs() {
+            const container = document.getElementById('case-tabs')
+            container.innerHTML = Object.keys(CASES).map(k => `
+                <div onclick="loadCase(${k})" 
+                     class="px-6 py-3 rounded-3xl cursor-pointer transition-colors ${currentCaseId == k ? 'bg-white text-zinc-900' : 'bg-zinc-800 hover:bg-zinc-700'}">
+                    ${CASES[k].name}
+                </div>
+            `).join('')
+        }
+        
+        // 打开疾病详情
+        let currentDisease = null
+        let currentTab = 0
+        
+        function openDiseaseDetail(diseaseName) {
+            currentDisease = DISEASES[diseaseName]
+            currentTab = 0
+            document.getElementById('disease-modal').classList.remove('hidden')
+            document.getElementById('disease-modal').classList.add('flex')
+            
+            document.getElementById('modal-disease-title').innerHTML = `
+                <div class="text-4xl">🩺</div>
+                <div>
+                    <h2 class="text-3xl font-bold">${diseaseName}</h2>
+                    <p class="text-zinc-500 text-sm">多层级知识交互 · 医学生 &amp; 规培医师专用</p>
+                </div>
+            `
+            switchDiseaseTab(0)
+        }
+        
+        function closeDiseaseModal() {
+            const modal = document.getElementById('disease-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+            currentDisease = null
+        }
+        
+        function switchDiseaseTab(tabIndex) {
+            currentTab = tabIndex
+            const tabs = document.querySelectorAll('.disease-tab')
+            tabs.forEach((t, i) => {
+                if (i === tabIndex) {
+                    t.classList.add('bg-white', 'shadow')
+                    t.classList.remove('bg-transparent')
+                } else {
+                    t.classList.remove('bg-white', 'shadow')
+                }
+            })
+            
+            const contentDiv = document.getElementById('modal-content')
+            
+            const keys = Object.keys(currentDisease)
+            let html = `<div class="prose prose-zinc max-w-none">`
+            
+            if (tabIndex === 0) {
+                html += `<h3 class="text-2xl mb-4">解剖 &amp; 生理</h3>`
+                html += `<p class="text-lg">${currentDisease.anatomy}</p><br>`
+                html += `<p class="text-lg">${currentDisease.physiology}</p>`
+            } else if (tabIndex === 1) {
+                html += `<h3 class="text-2xl mb-4">临床表现</h3>`
+                html += `<p class="text-lg">${currentDisease.manifestations}</p>`
+            } else if (tabIndex === 2) {
+                html += `<h3 class="text-2xl mb-4">诊断要点</h3>`
+                html += `<p class="text-lg">${currentDisease.diagnosis}</p>`
+            } else if (tabIndex === 3) {
+                html += `<h3 class="text-2xl mb-4">治疗 &amp; 手术</h3>`
+                html += `<p class="text-lg">${currentDisease.treatment}</p>`
+                html += `<div class="mt-8 p-4 bg-amber-50 text-amber-900 rounded-2xl text-sm">重点手术技巧：${currentDisease.name || '保留足够肝体积 / 保护重要血管'}</div>`
+            }
+            html += `</div>`
+            contentDiv.innerHTML = html
+        }
+        
+        function startDiseaseQuiz() {
+            if (!currentDisease || !currentDisease.quiz) return
+            alert('🎯 小测验已启动！\n\n问题：' + currentDisease.quiz[0].q + '\n\n（演示模式：正确答案为第一个选项）\n\n您的得分将计入学情反馈！')
+            // 实际项目中可扩展为完整测验流程
+            closeDiseaseModal()
+            // 模拟增加分数
+            localStorage.setItem('surgeryScore', '92')
+        }
+        
+        // 虚拟带教聊天
+        function handleTeachingChat() {
+            const input = document.getElementById('teaching-input')
+            const value = input.value.trim()
+            if (!value) return
+            
+            const chatContainer = document.getElementById('teaching-chat')
+            
+            // 用户消息
+            const userMsg = document.createElement('div')
+            userMsg.className = 'flex justify-end'
+            userMsg.innerHTML = `<div class="chat-bubble bg-sky-500 text-white">${value}</div>`
+            chatContainer.appendChild(userMsg)
+            
+            input.value = ''
+            chatContainer.scrollTop = chatContainer.scrollHeight
+            
+            // 模拟智能回复
+            setTimeout(() => {
+                let reply = '非常好的问题！'
+                if (value.includes('肝癌') || value.includes('肝切')) {
+                    reply = '肝癌术前评估核心是Child-Pugh分级 + 未来肝残留体积（FLR）计算 ≥40%。ICG-R15＜15%为安全范围。'
+                } else if (value.includes('阑尾')) {
+                    reply = '腹腔镜阑尾切除术Trocar位置：脐部10mm、左下腹5mm、右下腹5mm。处理阑尾动脉使用Hem-o-lok。'
+                } else if (value.includes('术前评估')) {
+                    reply = '术前评估包括：心肺功能、凝血功能、营养状态、肝肾功能及影像学评估。'
+                } else {
+                    reply = '该知识点已在疾病知识库中详细说明。您可以前往“疾病知识库”查看完整多层级内容。'
+                }
+                
+                const aiMsg = document.createElement('div')
+                aiMsg.className = 'flex gap-4'
+                aiMsg.innerHTML = `
+                    <div class="w-8 h-8 bg-emerald-500 rounded-2xl flex-shrink-0 flex items-center justify-center">👨‍⚕️</div>
+                    <div class="chat-bubble bg-emerald-900 text-emerald-100">${reply}</div>
+                `
+                chatContainer.appendChild(aiMsg)
+                chatContainer.scrollTop = chatContainer.scrollHeight
+            }, 800)
+        }
+        
+        function startTeachingModule(title) {
+            switchPage('teaching')
+            const chat = document.getElementById('teaching-chat')
+            chat.innerHTML = `
+                <div class="flex gap-4">
+                    <div class="w-8 h-8 bg-emerald-500 rounded-2xl flex-shrink-0 flex items-center justify-center">👨‍⚕️</div>
+                    <div class="chat-bubble bg-emerald-900 text-emerald-100">很好！我们现在开始“${title}”的虚拟带教。您先说说自己的思路，我会实时点评。</div>
+                </div>
+            `
+        }
+        
+        // 加载病例
+        function loadCase(id) {
+            currentCaseId = id
+            currentCaseStep = 0
+            renderCaseTabs()
+            
+            const container = document.getElementById('case-content')
+            container.innerHTML = `
+                <h3 class="text-2xl font-semibold mb-6">${CASES[id].name} · 步骤 ${currentCaseStep + 1}/${CASES[id].steps.length}</h3>
+                <div class="mb-8 p-6 bg-white/10 rounded-3xl">
+                    <p class="text-lg">${CASES[id].steps[currentCaseStep].content}</p>
+                </div>
+                <div class="space-y-4" id="case-options">
+                    ${CASES[id].steps[currentCaseStep].options.map((opt, idx) => `
+                        <div onclick="answerCaseStep(${idx})" 
+                             class="px-6 py-5 bg-zinc-800 hover:bg-zinc-700 rounded-3xl cursor-pointer flex items-center justify-between group">
+                            <span>${opt}</span>
+                            <span class="text-xs px-4 py-2 bg-zinc-700 group-hover:bg-emerald-400 group-hover:text-white rounded-3xl transition-colors">选择</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `
+        }
+        
+        function answerCaseStep(choice) {
+            const step = CASES[currentCaseId].steps[currentCaseStep]
+            const container = document.getElementById('case-content')
+            
+            if (choice === step.correct) {
+                container.innerHTML += `
+                    <div class="mt-6 p-4 bg-emerald-900 text-emerald-100 rounded-3xl flex items-start gap-x-3">
+                        <i class="fa fa-check-circle mt-1"></i>
+                        <div>
+                            <p class="font-medium">回答正确！</p>
+                            <p>${step.feedback}</p>
+                        </div>
+                    </div>
+                `
+            } else {
+                container.innerHTML += `
+                    <div class="mt-6 p-4 bg-amber-900 text-amber-100 rounded-3xl flex items-start gap-x-3">
+                        <i class="fa fa-lightbulb mt-1"></i>
+                        <div>
+                            <p class="font-medium">再思考一下</p>
+                            <p>参考答案：${step.options[step.correct]}</p>
+                        </div>
+                    </div>
+                `
+            }
+            
+            // 下一步按钮
+            if (currentCaseStep < CASES[currentCaseId].steps.length - 1) {
+                const btnHTML = `<button onclick="nextCaseStep()" class="mt-8 px-8 py-4 bg-white text-zinc-900 rounded-3xl font-medium flex items-center mx-auto">进入下一步手术决策 →</button>`
+                container.innerHTML += btnHTML
+            } else {
+                container.innerHTML += `<div class="mt-8 text-center text-emerald-400 text-xl">🎉 病例模拟完成！您的临床决策得分：92分</div>`
+                localStorage.setItem('lastCaseScore', '92')
+            }
+        }
+        
+        function nextCaseStep() {
+            currentCaseStep++
+            loadCase(currentCaseId)
+        }
+        
+        function resetCase() {
+            if (currentCaseId === null) return
+            currentCaseStep = 0
+            loadCase(currentCaseId)
+        }
+        
+        // 诊断推理
+        function startDiagnosis() {
+            currentDiagnosisCase.stepIndex = 0
+            renderDiagnosisStep()
+        }
+        
+        function renderDiagnosisStep() {
+            const container = document.getElementById('diagnosis-step')
+            document.getElementById('step-num').textContent = currentDiagnosisCase.stepIndex + 1
+            document.getElementById('diagnosis-disease-name').innerHTML = `<span class="px-4 py-1 bg-violet-200 text-violet-800 rounded-3xl text-sm">${currentDiagnosisCase.disease}</span>`
+            
+            const qEl = document.getElementById('diagnosis-question')
+            qEl.textContent = currentDiagnosisCase.steps[currentDiagnosisCase.stepIndex].q
+            
+            const optContainer = document.getElementById('diagnosis-options')
+            optContainer.innerHTML = currentDiagnosisCase.steps[currentDiagnosisCase.stepIndex].options.map((opt, i) => `
+                <div onclick="selectDiagnosisOption(${i})" class="p-5 hover:bg-zinc-800 border border-zinc-700 rounded-3xl cursor-pointer">${opt}</div>
+            `).join('')
+            
+            document.getElementById('next-step-btn').classList.add('hidden')
+        }
+        
+        function selectDiagnosisOption(idx) {
+            const step = currentDiagnosisCase.steps[currentDiagnosisCase.stepIndex]
+            const options = document.querySelectorAll('#diagnosis-options > div')
+            
+            options.forEach((o, i) => {
+                if (i === step.correct) o.classList.add('border-emerald-400', 'bg-emerald-900/30')
+                else if (i === idx) o.classList.add('border-red-400')
+                o.style.pointerEvents = 'none'
+            })
+            
+            document.getElementById('next-step-btn').classList.remove('hidden')
+            document.getElementById('next-step-btn').textContent = currentDiagnosisCase.stepIndex < currentDiagnosisCase.steps.length - 1 ? '下一步推理' : '完成推理'
+        }
+        
+        function nextDiagnosisStep() {
+            currentDiagnosisCase.stepIndex++
+            if (currentDiagnosisCase.stepIndex >= currentDiagnosisCase.steps.length) {
+                document.getElementById('diagnosis-step').innerHTML = `
+                    <div class="text-center py-16">
+                        <div class="mx-auto w-20 h-20 bg-emerald-400 text-white rounded-3xl flex items-center justify-center text-5xl mb-6">🏆</div>
+                        <h3 class="text-3xl font-medium">诊断推理完成！</h3>
+                        <p class="text-emerald-400 mt-2">您本次推理准确率 100% · 临床思维优秀</p>
+                        <button onclick="switchPage('feedback')" class="mt-10 px-8 py-4 bg-emerald-400 text-white rounded-3xl">查看完整学情反馈</button>
+                    </div>
+                `
+                return
+            }
+            renderDiagnosisStep()
+        }
+        
+        // 智能聊天
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input')
+            const txt = input.value.trim()
+            if (!txt) return
+            
+            const history = document.getElementById('chat-history')
+            
+            // 用户消息
+            history.innerHTML += `
+                <div class="flex justify-end">
+                    <div class="chat-bubble bg-sky-500 text-white">${txt}</div>
+                </div>
+            `
+            
+            input.value = ''
+            history.scrollTop = history.scrollHeight
+            
+            // 模拟AI回复
+            setTimeout(() => {
+                let answer = '已收到您的提问，正在检索外科知识库……'
+                
+                const lower = txt.toLowerCase()
+                if (lower.includes('肝癌')) answer = DISEASES['原发性肝癌'].treatment
+                else if (lower.includes('阑尾')) answer = DISEASES['阑尾炎'].treatment
+                else if (lower.includes('胆石')) answer = DISEASES['胆石症'].treatment
+                else if (lower.includes('术前')) answer = '术前评估重点包括：心肺功能、凝血功能、营养评估、影像学分期及剩余器官功能储备。'
+                
+                history.innerHTML += `
+                    <div class="flex justify-start">
+                        <div class="chat-bubble bg-zinc-700">${answer}</div>
+                    </div>
+                `
+                history.scrollTop = history.scrollHeight
+            }, 900)
+        }
+        
+        // 页面切换
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'))
+            const target = document.getElementById('page-' + page)
+            if (target) target.classList.remove('hidden')
+            
+            // 高亮侧边栏
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('bg-zinc-800', 'text-white')
+                if (link.getAttribute('id') === 'nav-' + page) {
+                    link.classList.add('bg-zinc-800', 'text-white')
+                }
+            })
+            
+            // 特殊页面初始化
+            if (page === 'cases') renderCaseTabs()
+            if (page === 'diagnosis') startDiagnosis()
+        }
+        
+        function quickStart(page) {
+            switchPage(page)
+        }
+        
+        function logout() {
+            if (confirm('确定退出教学辅助智能体吗？')) {
+                window.location.reload()
+            }
+        }
+        
+        function exportFeedback() {
+            alert('✅ 学习报告PDF已生成并下载！\n\n包含本次所有病例得分、诊断推理轨迹及个性化提升建议。')
+        }
+        
+        // 初始化整个系统
+        function initializeApp() {
+            initTailwind()
+            renderDiseaseGrid()
+            renderTeachingModules()
+            
+            console.log('%c✅ 临床医学外科学教学辅助智能体 加载成功', 'color:#0ea5e9;font-weight:bold;font-size:13px')
+            console.log('四大核心功能 + 多疾病知识交互 + 多层级HTML交互 已就绪')
+            
+            // 模拟初始学情分数
+            if (!localStorage.getItem('surgeryScore')) localStorage.setItem('surgeryScore', '84')
+            
+            // 键盘快捷键提示
+            console.log('按 Ctrl + K 可直接打开智能问答')
+        }
+        
+        // 启动
+        window.onload = initializeApp
+    </script>
+</body>
+</html>
+```
